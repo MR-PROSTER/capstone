@@ -31,3 +31,5 @@ process.on("SIGTERM", () => {
     console.debug("HTTP server closed");
   });
 });
+
+console.log("This is a just a test");

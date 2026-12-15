@@ -15,7 +15,7 @@ def run_load_generator(api_url, delay_ms):
             logging.info(f"Request to {api_url} completed with status code {response.status_code}")
         except requests.RequestException as e:
             logging.error(f"Request to {api_url} failed: {e}")
-        
+
         time.sleep(delay_ms / 1000.0)
     logging.info("Load generator terminated gracefully.")
 
@@ -42,3 +42,5 @@ if __name__ == "__main__":
 
     logging.info(f"Starting load generator for {api_url} with a delay of {delay_ms} milliseconds between requests.")
     run_load_generator(api_url, delay_ms)
+
+print("This is a just a test")
