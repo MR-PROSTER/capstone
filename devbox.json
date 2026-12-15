@@ -3,7 +3,6 @@
   "packages": [
     "go-task@latest",
     "civo@latest",
-    "act@latest",
     "gh@latest",
     "gum@latest",
     "yq-go@latest",
@@ -19,7 +18,8 @@
     "poetry@latest",
     "namespace-cli@latest",
     "gnused@latest",
-    "nodejs_24@latest"
+    "nodejs_24@latest",
+    "act@0.2.99"
   ],
   "shell": {
     "init_hook": [

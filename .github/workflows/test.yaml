@@ -1,0 +1,91 @@
+name: Run Tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - services/**
+      - .github/workflows/test.yaml
+  pull_request:
+    
+  workflow_dispatch:
+
+jobs:
+  filter:
+    runs-on: ubuntu-24.04
+
+    outputs:
+      services: ${{ steps.filter.outputs.changes }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7.0.1
+
+      - name: filter
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          filters: .github/utils/file-filters.yaml
+
+  test:
+    runs-on: ubuntu-24.04
+
+    needs: filter
+
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          ${{ fromJson(needs.filter.outputs.services) }}
+          # - services/node/api-node
+          # - services/react/client-react
+          # - services/go/api-golang
+          # - services/python/load-generator-python
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js environment
+        if: startsWith(matrix.service, 'services/node/') || startsWith(matrix.service , 'service/react/')
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: ${{ matrix.service }}/package.json
+          cache: npm
+          cache-dependency-path: ${{ matrix.service }}/package-lock.json
+
+      - name: Setup Go environment
+        if: startsWith(matrix.service, 'services/go/')
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: ${{ matrix.service }}/go.mod
+          cache-dependency-path: ${{ matrix.service }}/go.sum
+
+      - name: Install Poetry
+        if: startsWith(matrix.service, 'services/python/')
+        uses: snok/install-poetry@a783c322200f0519c7926aa6faa857c4e23e9263
+
+      - name: Setup Python environment
+        if: startsWith(matrix.service, 'services/python/')
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version-file: ${{ matrix.service }}/pyproject.toml
+          cache: poetry
+          cache-dependency-path: ${{ matrix.service }}/poetry.lock
+
+      - name: Install Task
+        uses: supplypike/setup-bin@v5.0.2
+        with:
+          uri: https://github.com/go-task/task/releases/download/v3.55.0/task_linux_amd64.tar.gz
+          name: task
+          version: v3.55.0-amd64
+
+      - name: Install App Dependencies
+        working-directory: ${{ matrix.service }}
+        run: task install-ci
+
+      - name: Run Tests
+        working-directory: ${{ matrix.service }}
+        run: task test
