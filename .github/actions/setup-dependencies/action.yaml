@@ -1,0 +1,19 @@
+name: "Setup Dependencies"
+description: "Setup tools/dependencies"
+inputs:
+  install_task:
+    description: "install task if true"
+    default: "true"
+  task_version:
+    description: "version of task to install"
+    default: "v3.55.0-amd64"
+
+runs:
+  using: composite
+  steps:
+    - name: Install Task
+      uses: supplypike/setup-bin@v5.0.2
+      with:
+        uri: https://github.com/go-task/task/releases/download/v3.55.0/task_linux_amd64.tar.gz
+        name: task
+        version: v3.55.0-amd64
